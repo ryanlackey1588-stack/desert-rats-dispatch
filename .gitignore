@@ -1,0 +1,16 @@
+# Runtime / generated
+venv/
+data/
+models/
+whisper.cpp/
+__pycache__/
+*.pyc
+*.pyo
+*.pid
+*.log
+
+# Secrets
+.env
+
+# macOS
+.DS_Store

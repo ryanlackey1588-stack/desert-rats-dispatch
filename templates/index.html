@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desert Rats Dispatch — Radio Log</title>
+  <link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-title">
+        <span class="header-icon">📻</span>
+        <span class="header-text">DESERT RATS DISPATCH</span>
+        <span class="header-sub">MCARES Radio Log</span>
+      </div>
+      <div class="freq-badge" id="freq-badge">449.650 MHz</div>
+    </div>
+    <div class="header-center">
+      <div class="stat-block" id="stat-total">
+        <span class="stat-num">0</span>
+        <span class="stat-label">TOTAL</span>
+      </div>
+      <div class="stat-block emergency" id="stat-emergency">
+        <span class="stat-num">0</span>
+        <span class="stat-label">EMERGENCY</span>
+      </div>
+      <div class="stat-block priority" id="stat-priority">
+        <span class="stat-num">0</span>
+        <span class="stat-label">PRIORITY</span>
+      </div>
+      <div class="stat-block" id="stat-checkin">
+        <span class="stat-num">0</span>
+        <span class="stat-label">CHECK-INS</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="connection-status" id="conn-status">
+        <span class="conn-dot"></span>
+        <span class="conn-label">CONNECTING</span>
+      </div>
+      <div class="header-clock" id="header-clock">--:--:-- MDT</div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <main class="main-layout">
+
+    <!-- ===== LEFT SIDEBAR: Filters + Stations ===== -->
+    <aside class="sidebar-left">
+      <!-- Filters -->
+      <section class="panel">
+        <div class="panel-header">FILTERS</div>
+        <div class="filter-group">
+          <label class="filter-label">Event Type</label>
+          <select id="filter-type" class="filter-select">
+            <option value="">All Types</option>
+            <option value="checkin">Check-In</option>
+            <option value="checkout">Check-Out</option>
+            <option value="medical">Medical</option>
+            <option value="dnf">DNF</option>
+            <option value="sweep">Sweep</option>
+            <option value="weather">Weather</option>
+            <option value="logistics">Logistics</option>
+            <option value="comms">Comms Check</option>
+            <option value="sar">SAR</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Severity</label>
+          <select id="filter-severity" class="filter-select">
+            <option value="">All Severity</option>
+            <option value="emergency">Emergency</option>
+            <option value="priority">Priority</option>
+            <option value="routine">Routine</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Station</label>
+          <select id="filter-station" class="filter-select">
+            <option value="">All Stations</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Time Window</label>
+          <select id="filter-minutes" class="filter-select">
+            <option value="">All Time</option>
+            <option value="30">Last 30 min</option>
+            <option value="60" selected>Last 60 min</option>
+            <option value="120">Last 2 hours</option>
+            <option value="480">Last 8 hours</option>
+          </select>
+        </div>
+        <button class="btn btn-clear" id="btn-clear-filters">Clear Filters</button>
+      </section>
+
+      <!-- Station Status -->
+      <section class="panel" id="station-panel">
+        <div class="panel-header">STATIONS</div>
+        <div id="station-list">
+          <div class="loading-text">Loading...</div>
+        </div>
+      </section>
+
+      <!-- Manual Entry -->
+      <section class="panel">
+        <div class="panel-header">MANUAL ENTRY</div>
+        <form id="manual-form">
+          <div class="form-group">
+            <select id="m-type" class="filter-select" required>
+              <option value="">Event Type *</option>
+              <option value="checkin">Check-In</option>
+              <option value="checkout">Check-Out</option>
+              <option value="medical">Medical</option>
+              <option value="dnf">DNF</option>
+              <option value="sweep">Sweep</option>
+              <option value="weather">Weather</option>
+              <option value="logistics">Logistics</option>
+              <option value="comms">Comms Check</option>
+              <option value="sar">SAR</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <select id="m-severity" class="filter-select">
+              <option value="routine">Routine</option>
+              <option value="priority">Priority</option>
+              <option value="emergency">Emergency</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <input id="m-station" class="filter-input" type="text" placeholder="From callsign">
+          </div>
+          <div class="form-group">
+            <input id="m-location" class="filter-input" type="text" placeholder="Location (aid station)">
+          </div>
+          <div class="form-group">
+            <input id="m-bibs" class="filter-input" type="text" placeholder="Bib numbers (comma separated)">
+          </div>
+          <div class="form-group">
+            <textarea id="m-notes" class="filter-textarea" rows="3" placeholder="Notes / transcription *" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-submit">Log Event</button>
+        </form>
+      </section>
+    </aside>
+
+    <!-- ===== EVENT FEED ===== -->
+    <section class="event-feed">
+      <div class="feed-header">
+        <span id="feed-title">EVENT LOG</span>
+        <span id="feed-count" class="feed-count">0 events</span>
+        <button class="btn btn-sm" id="btn-pause" title="Pause live updates">⏸ Pause</button>
+        <button class="btn btn-sm" id="btn-export" title="Export to CSV">⬇ CSV</button>
+      </div>
+      <div id="event-list">
+        <div class="empty-state">
+          <div class="empty-icon">📡</div>
+          <div>Waiting for radio traffic...</div>
+          <div class="empty-sub">Events will appear here as they are received and transcribed.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RIGHT SIDEBAR: Recent Audio ===== -->
+    <aside class="sidebar-right">
+      <section class="panel">
+        <div class="panel-header">LIVE TRANSCRIPT</div>
+        <div id="transcript-feed">
+          <div class="loading-text">Listening...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">EVENT LEGEND</div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="badge badge-emergency">EMERGENCY</span>
+            <span class="legend-text">Medical, SAR, Mayday</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge badge-priority">PRIORITY</span>
+            <span class="legend-text">DNF, Urgent logistics</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge badge-routine">ROUTINE</span>
+            <span class="legend-text">Check-ins, weather, comms</span>
+          </div>
+          <div class="legend-item type-row">
+            <span class="type-dot checkin"></span><span>checkin</span>
+            <span class="type-dot checkout"></span><span>checkout</span>
+          </div>
+          <div class="legend-item type-row">
+            <span class="type-dot medical"></span><span>medical</span>
+            <span class="type-dot dnf"></span><span>dnf</span>
+          </div>
+          <div class="legend-item type-row">
+            <span class="type-dot sweep"></span><span>sweep</span>
+            <span class="type-dot sar"></span><span>sar</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">FREQUENCIES</div>
+        <div class="freq-table">
+          <div class="freq-row primary">
+            <span class="freq-mhz">449.650</span>
+            <span class="freq-name">Grand Mesa (Primary)</span>
+          </div>
+          <div class="freq-row">
+            <span class="freq-mhz">447.175</span>
+            <span class="freq-name">Glade Park</span>
+          </div>
+          <div class="freq-row">
+            <span class="freq-mhz">447.650</span>
+            <span class="freq-name">Rapid Creek</span>
+          </div>
+          <div class="freq-row">
+            <span class="freq-mhz">449.075</span>
+            <span class="freq-name">Pinyon Mesa</span>
+          </div>
+          <div class="freq-row">
+            <span class="freq-mhz">449.425</span>
+            <span class="freq-name">Mesa Labs</span>
+          </div>
+          <div class="freq-row">
+            <span class="freq-mhz">146.520</span>
+            <span class="freq-name">Simplex</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ===== EVENT DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modal-title">Event Detail</span>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== ALERT BANNER ===== -->
+  <div class="alert-banner" id="alert-banner" style="display:none">
+    <span class="alert-icon">🚨</span>
+    <span id="alert-text"></span>
+    <button class="alert-dismiss" id="alert-dismiss">✕</button>
+  </div>
+
+  <script src="/static/dashboard.js?v=1"></script>
+</body>
+</html>
